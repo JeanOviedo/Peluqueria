@@ -1,0 +1,60 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Service {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  price       Decimal  @db.Decimal(10, 2)
+  duration    Int      // in minutes
+  buffer      Int      @default(0) // buffer time in minutes (e.g. cleaning)
+  active      Boolean  @default(true)
+  appointments Appointment[]
+}
+
+model Staff {
+  id              String   @id @default(uuid())
+  name            String
+  email           String   @unique
+  role            String   @default("SPECIALIST") // ADMIN, SPECIALIST
+  googleCalendarId String? // The email ID of the google calendar associated with this staff
+  active          Boolean  @default(true)
+  appointments    Appointment[]
+}
+
+model Client {
+  id           String   @id @default(uuid())
+  name         String
+  email        String
+  phone        String
+  appointments Appointment[]
+}
+
+model Appointment {
+  id            String   @id @default(uuid())
+  startTime     DateTime
+  endTime       DateTime
+  status        String   @default("CONFIRMED") // CONFIRMED, CANCELLED, COMPLETED
+  googleEventId String?  // ID from Google Calendar
+  
+  serviceId     String
+  service       Service  @relation(fields: [serviceId], references: [id])
+  
+  staffId       String
+  staff         Staff    @relation(fields: [staffId], references: [id])
+  
+  clientId      String
+  client        Client   @relation(fields: [clientId], references: [id])
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([startTime, endTime])
+  @@index([staffId])
+}
