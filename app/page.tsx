@@ -21,7 +21,7 @@ export default function Home() {
       </div>
 
       <div className="mt-8 text-neutral-400 text-xs tracking-wider">
-        POWERED BY ANTIGRAVIT
+        POWERED BY JEANKEE AND ANTIGRAVIT
       </div>
     </main>
   );
